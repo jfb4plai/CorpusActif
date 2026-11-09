@@ -1,7 +1,12 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import ChatMessage from '../../components/ChatMessage';
 import QuizPanel from '../../components/QuizPanel';
+import FeuArtifice from '../../components/FeuArtifice';
+import BandeauMaitrise from '../../components/BandeauMaitrise';
+import RevisionsCard from '../../components/RevisionsCard';
+import { useAnimationsActives } from '../../components/useAnimationsActives';
+import { marquerMaitrisee } from '../../lib/revisions';
 
 // Retire les marqueurs [INDICE] et [RÉPONSE] du texte affiché
 function stripMarker(content) {
@@ -45,6 +50,15 @@ export default function Chat() {
   const [quizQuestions, setQuizQuestions] = useState(null); // null = pas de quiz en cours
   const [quizLoading, setQuizLoading] = useState(false);
   const [quizAnswered, setQuizAnswered] = useState(false);
+  const [revisions, setRevisions] = useState([]);
+  const [visite, setVisite] = useState(null);
+  const [revisionsOuvert, setRevisionsOuvert] = useState(false);
+  const [bandeau, setBandeau] = useState(null); // { concept, avecIndice } | null
+  const [feu, setFeu] = useState(false);
+  const { actives, setActives } = useAnimationsActives();
+  // Identités stables : le minuteur de BandeauMaitrise dépend de onFermer
+  const fermerBandeau = useCallback(() => setBandeau(null), []);
+  const finFeu = useCallback(() => setFeu(false), []);
   const bottomRef = useRef();
 
   useEffect(() => {
@@ -82,6 +96,11 @@ export default function Chat() {
         setInitLoading(false);
         if (data.flashcard_deck_id) setFlashDeckId(data.flashcard_deck_id);
         if (data.has_curriculum) setHasCurriculum(true);
+        if (Array.isArray(data.revisions)) {
+          setRevisions(data.revisions);
+          if (data.revisions.length > 0) setRevisionsOuvert(true);
+        }
+        setVisite(Number.isInteger(data.visit_count) ? data.visit_count : null);
         if (data.previous_notions?.length > 0) {
           setPreviousNotions(data.previous_notions);
           setLastSessionDate(data.last_session_date || null);
@@ -89,17 +108,6 @@ export default function Chat() {
         if (data.notions && data.notions.length > 0) {
           setNotions(data.notions);
           const msgs = [];
-          // Injecter le rappel d'ouverture si curriculum + sessions précédentes
-          if (data.has_curriculum && data.previous_notions?.length > 0) {
-            msgs.push({
-              role: 'assistant',
-              content: '',
-              rawContent: '',
-              isRecap: true,
-              previousNotions: data.previous_notions,
-              lastSessionDate: data.last_session_date || null,
-            });
-          }
           msgs.push({
             role: 'assistant',
             content: `Ce parcours comporte ${data.total} notion${data.total > 1 ? 's' : ''}. Commençons.`,
@@ -222,6 +230,11 @@ export default function Chat() {
 
       // Passer à la notion suivante si acquise — valorisation puis connexion aux savoirs
       if (isNotionAcquired && notions.length > 0) {
+        if (currentConcept) {
+          setRevisions(r => marquerMaitrisee(r, currentConcept, new Date().toISOString()));
+          setBandeau({ concept: currentConcept, avecIndice: hintsForCurrentNotion > 0 });
+          if (hintsForCurrentNotion === 0 && actives) setFeu(true);
+        }
         // Recadrage positif réservé au cas "acquis après un indice" (le modèle
         // valorise déjà la maîtrise directe) : dédramatiser le recours à l'aide.
         if (hintsForCurrentNotion > 0) {
@@ -528,7 +541,17 @@ export default function Chat() {
         {isSocratic && (
           <span className="text-xs bg-[#f97316] px-2 py-0.5 rounded-full font-medium">Socratique</span>
         )}
-        <span className="ml-auto text-xs opacity-70">{learnerCode}</span>
+        {revisions.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setRevisionsOuvert(o => !o)}
+            aria-expanded={revisionsOuvert}
+            className="ml-auto text-base border border-white rounded px-3 min-h-[44px]"
+          >
+            Mes révisions
+          </button>
+        )}
+        <span className={`${revisions.length > 0 ? '' : 'ml-auto '}text-xs opacity-70`}>{learnerCode}</span>
       </header>
       {notions.length > 0 && (() => {
         // Progression hybride : les notions bouclées comptent pour 1, la notion
@@ -559,6 +582,23 @@ export default function Chat() {
         );
       })()}
       <div className="flex-1 overflow-y-auto px-4 py-4 max-w-2xl mx-auto w-full">
+        {revisionsOuvert && revisions.length > 0 && (
+          <div className="mb-4">
+            <RevisionsCard
+              revisions={revisions}
+              visite={visite}
+              animationsActives={actives}
+              onAnimationsChange={setActives}
+            />
+            <button
+              type="button"
+              onClick={() => setRevisionsOuvert(false)}
+              className="text-base underline min-h-[44px]"
+            >
+              Masquer
+            </button>
+          </div>
+        )}
         {messages.length === 0 && (
           <div className={`mt-16 mx-auto max-w-sm bg-white rounded-2xl px-6 py-5 text-center border ${isSocratic ? 'border-orange-200' : 'border-gray-100'}`}>
             <p className="text-sm text-gray-700 leading-relaxed">
@@ -695,6 +735,12 @@ export default function Chat() {
             </button>
           </div>
         </form>
+      )}
+      <FeuArtifice actif={feu} onFin={finFeu} />
+      {bandeau && (
+        <div className="fixed bottom-24 left-4 right-4 max-w-2xl mx-auto z-40">
+          <BandeauMaitrise concept={bandeau.concept} avecIndice={bandeau.avecIndice} onFermer={fermerBandeau} />
+        </div>
       )}
     </div>
   );
