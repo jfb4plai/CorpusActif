@@ -114,4 +114,27 @@ describe('Chat : acquisition', () => {
     expect(container.querySelector('canvas')).toBeNull()
     expect(screen.getByText(/Tu l'as trouvé toi-même/)).toBeInTheDocument()
   })
+
+  it('animations désactivées : bandeau 🎯 sans feu', async () => {
+    localStorage.setItem('corpusactif.animations', 'off')
+    installerFetch({ reponses: ['[NOTION_SUIVANTE] Bravo'] })
+    const { container } = rendre()
+    fireEvent.click(await screen.findByRole('button', { name: /Oui, j'ai déjà vu ça/ }))
+    await envoyer('ma réponse')
+    expect(await screen.findByText('🎯 Notion maîtrisée : Fractions égales')).toBeInTheDocument()
+    expect(container.querySelector('canvas')).toBeNull()
+  })
+
+  it('deux maîtrises successives relancent le feu', async () => {
+    installerFetch({ reponses: ['[NOTION_SUIVANTE] Bravo', '[NOTION_SUIVANTE] Bravo'] })
+    const { container } = rendre()
+    fireEvent.click(await screen.findByRole('button', { name: /Oui, j'ai déjà vu ça/ }))
+    await envoyer('r1')
+    await waitFor(() => expect(container.querySelector('canvas')).not.toBeNull())
+    await waitFor(() => expect(container.querySelector('canvas')).toBeNull(), { timeout: 4000 })
+    fireEvent.click(await screen.findByRole('button', { name: 'Passer' }))
+    await screen.findAllByText(/Notion 2\/2/, {}, { timeout: 4000 })
+    await envoyer('r2')
+    await waitFor(() => expect(container.querySelector('canvas')).not.toBeNull())
+  }, 15000)
 })

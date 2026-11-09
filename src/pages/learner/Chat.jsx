@@ -583,7 +583,7 @@ export default function Chat() {
       })()}
       <div className="flex-1 overflow-y-auto px-4 py-4 max-w-2xl mx-auto w-full">
         {revisionsOuvert && revisions.length > 0 && (
-          <div className="mb-4">
+          <div className="mb-4 max-h-[50vh] overflow-y-auto">
             <RevisionsCard
               revisions={revisions}
               visite={visite}
@@ -676,6 +676,12 @@ export default function Chat() {
         {error && <p className="text-center text-red-500 text-xs mb-4">{error}</p>}
         <div ref={bottomRef} />
       </div>
+      {bandeau && (
+        // En flux normal, entre les messages et la zone de saisie : ne peut jamais recouvrir le panneau de connexion.
+        <div className="px-4 pb-2 max-w-2xl mx-auto w-full">
+          <BandeauMaitrise concept={bandeau.concept} avecIndice={bandeau.avecIndice} onFermer={fermerBandeau} />
+        </div>
+      )}
       {quizQuestions ? (
         <QuizPanel questions={quizQuestions} onDone={terminerQuiz} />
       ) : connectionPrompt ? (
@@ -737,11 +743,6 @@ export default function Chat() {
         </form>
       )}
       <FeuArtifice actif={feu} onFin={finFeu} />
-      {bandeau && (
-        <div className="fixed bottom-24 left-4 right-4 max-w-2xl mx-auto z-40">
-          <BandeauMaitrise concept={bandeau.concept} avecIndice={bandeau.avecIndice} onFermer={fermerBandeau} />
-        </div>
-      )}
     </div>
   );
 }
