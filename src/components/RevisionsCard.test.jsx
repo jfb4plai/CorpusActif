@@ -68,4 +68,11 @@ describe('RevisionsCard', () => {
     rendre({ visite: null })
     expect(screen.queryByText(/visite/)).toBeNull()
   })
+  it('barre sans transition quand les animations sont désactivées', () => {
+    rendre({ animationsActives: false })
+    expect(screen.getByRole('progressbar').firstChild.style.transition).toBe('none')
+    cleanup()
+    rendre({ animationsActives: true })
+    expect(screen.getByRole('progressbar').firstChild.style.transition).toContain('width')
+  })
 })

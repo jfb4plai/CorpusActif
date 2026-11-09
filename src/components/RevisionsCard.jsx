@@ -31,7 +31,7 @@ export default function RevisionsCard({ revisions, visite, animationsActives, on
         aria-label="Notions maîtrisées"
         style={{ background: '#e5e7eb', borderRadius: 8, height: 12, margin: '4px 0 10px' }}
       >
-        <div style={{ width: `${pct}%`, height: 12, background: 'var(--teal)', borderRadius: 8, transition: 'width .8s' }} />
+        <div style={{ width: `${pct}%`, height: 12, background: 'var(--teal)', borderRadius: 8, transition: animationsActives ? 'width .8s' : 'none' }} />
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {revisions.map((r) => {
@@ -56,10 +56,10 @@ export default function RevisionsCard({ revisions, visite, animationsActives, on
         Ton enseignant ou ton accompagnant voit tes résultats pour mieux t'aider. Aucun classement.
       </p>
       <label className="text-base" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <input type="checkbox" checked={animationsActives} onChange={(e) => onAnimationsChange(e.target.checked)} />
+        <input id="revisions-animations" aria-describedby="revisions-animations-aide" className="w-5 h-5" type="checkbox" checked={animationsActives} onChange={(e) => onAnimationsChange(e.target.checked)} />
         Animations
       </label>
-      <p className="text-base" style={{ color: '#4b5563' }}>Décoche pour supprimer le cachet qui clignote et le feu d'artifice.</p>
+      <p id="revisions-animations-aide" className="text-base" style={{ color: '#4b5563' }}>Décoche pour supprimer le cachet qui clignote et le feu d'artifice.</p>
     </section>
   )
 }

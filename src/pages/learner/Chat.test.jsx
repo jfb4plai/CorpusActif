@@ -21,7 +21,7 @@ const REVISIONS = [
 function installerFetch({ revisions = REVISIONS, visit_count = 3, reponses = [] } = {}) {
   // 'absent' = champ omis de la réponse (ancienne API)
   const file = [...reponses]
-  global.fetch = vi.fn(async (url) => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
     if (url === '/api/chat-init') {
       const data = { notions: NOTIONS, total: 2, has_curriculum: true }
       if (revisions !== 'absent') data.revisions = revisions
@@ -32,7 +32,7 @@ function installerFetch({ revisions = REVISIONS, visit_count = 3, reponses = [] 
       return { ok: true, json: async () => ({ answer: file.shift() ?? 'Relance', pedagogical_mode: 'socratique' }) }
     }
     return { ok: true, json: async () => ({}) }
-  })
+  }))
 }
 
 const rendre = () =>
@@ -53,7 +53,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn()
   try { localStorage.clear() } catch { /* ignoré */ }
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe('Chat : révisions et visite', () => {
   it('affiche le bouton, le cachet et la progression', async () => {

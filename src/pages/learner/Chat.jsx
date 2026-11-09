@@ -679,7 +679,7 @@ export default function Chat() {
       {bandeau && (
         // En flux normal, entre les messages et la zone de saisie : ne peut jamais recouvrir le panneau de connexion.
         <div className="px-4 pb-2 max-w-2xl mx-auto w-full">
-          <BandeauMaitrise concept={bandeau.concept} avecIndice={bandeau.avecIndice} onFermer={fermerBandeau} />
+          <BandeauMaitrise key={bandeau.concept} concept={bandeau.concept} avecIndice={bandeau.avecIndice} onFermer={fermerBandeau} />
         </div>
       )}
       {quizQuestions ? (

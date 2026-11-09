@@ -17,7 +17,7 @@ function bouquet(pts, x, y) {
 export default function FeuArtifice({ actif, duree = 2200, onFin }) {
   const canvasRef = useRef(null)
   const onFinRef = useRef(onFin)
-  onFinRef.current = onFin
+  useEffect(() => { onFinRef.current = onFin }, [onFin])
 
   useEffect(() => {
     if (!actif) return undefined

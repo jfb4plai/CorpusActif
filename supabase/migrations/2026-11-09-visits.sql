@@ -19,6 +19,8 @@ alter table corpus_visits enable row level security;
 create policy "corpus_visits_owner" on corpus_visits
   for select using (space_id in (select id from corpus_spaces where user_id = auth.uid()));
 create policy "corpus_visits_service" on corpus_visits
-  for insert with check (true);
+  for insert to service_role with check (true);
 grant select on public.corpus_visits to authenticated;
 grant select, insert, update, delete on public.corpus_visits to service_role;
+revoke insert, update, delete on public.corpus_visits from anon, authenticated;
+-- select grantee, privilege_type from information_schema.role_table_grants where table_name='corpus_visits';
