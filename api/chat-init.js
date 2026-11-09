@@ -98,7 +98,8 @@ export default async function handler(req, res) {
         .select('notion_concept, created_at')
         .eq('space_id', space_id)
         .eq('learner_code', code)
-        .eq('notion_acquired', true);
+        .eq('notion_acquired', true)
+        .order('created_at', { ascending: true });
 
       messagesPourRevisions = [
         ...(prevMsgs || []),

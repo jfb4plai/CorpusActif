@@ -60,9 +60,13 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: (table) => {
       const q = {
-        _head: false, _acq: false,
+        _head: false, _acq: false, _eqs: {},
         select(_c, opts) { if (opts?.head) q._head = true; return q },
-        eq(col, val) { if (col === 'notion_acquired' && val === true) q._acq = true; return q },
+        eq(col, val) {
+          q._eqs[col] = val
+          if (col === 'notion_acquired' && val === true) q._acq = true
+          return q
+        },
         not() { return q }, limit() { return q },
         order() { return table === 'corpus_curriculum_nodes' ? Promise.resolve({ data: state.nodes }) : q },
         single: async () => ({ data: { name: 'Espace', pedagogical_mode: 'socratique', flashcard_deck_id: null } }),
@@ -73,6 +77,8 @@ vi.mock('@supabase/supabase-js', () => ({
             return resolve(state.visitError ? { count: null, error: { message: 'absente' } } : { count: state.visitCount, error: null })
           }
           if (table === 'corpus_messages') {
+            if (q._acq) state.acqEqs.push(q._eqs)
+            if (q._acq && state.acquiredOnly) return resolve({ data: state.acquiredOnly })
             return resolve({ data: q._acq ? state.messages.filter(m => m.notion_acquired === true) : state.messages })
           }
           return resolve({ data: [] })
@@ -96,6 +102,8 @@ describe('handler chat-init (curriculum)', () => {
   beforeEach(() => {
     state.nodes = NODES
     state.visitCalls = []
+    state.acqEqs = []
+    state.acquiredOnly = null
     state.visitError = false
     state.visitCount = 2
     state.messages = [
@@ -132,5 +140,24 @@ describe('handler chat-init (curriculum)', () => {
     const out = res.json.mock.calls[0][0]
     expect(out.visit_count).toBeNull()
     expect(out.revisions.map(r => r.statut)).toEqual(['maitrisee', 'maitrisee', 'en_cours', 'a_venir'])
+  })
+
+  it('requête des acquis : portée space_id et learner_code', async () => {
+    await appeler({ learner_code: 'E01' })
+    expect(state.acqEqs).toHaveLength(1)
+    expect(state.acqEqs[0]).toMatchObject({ space_id: 'S1', learner_code: 'E01', notion_acquired: true })
+  })
+
+  it('la maîtrise vient de la requête des acquis même si la requête principale est tronquée', async () => {
+    state.messages = [{ notion_concept: 'N3', notion_acquired: false, created_at: '2026-11-03T10:00:00Z' }]
+    state.acquiredOnly = [
+      { notion_concept: 'N1', created_at: '2026-10-01T10:00:00Z' },
+      { notion_concept: 'N2', created_at: '2026-10-02T10:00:00Z' },
+    ]
+    const res = await appeler({ learner_code: 'E01' })
+    const out = res.json.mock.calls[0][0]
+    expect(out.revisions.map(r => r.statut)).toEqual(['maitrisee', 'maitrisee', 'en_cours', 'a_venir'])
+    expect(out.revisions[0].maitriseLe).toBe('2026-10-01T10:00:00Z')
+    expect(out.revisions[1].maitriseLe).toBe('2026-10-02T10:00:00Z')
   })
 })
