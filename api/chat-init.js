@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { jwtVerify } from 'jose';
+import { enregistrerVisite, jourBruxelles } from '../src/lib/visite.js';
+import { calculerRevisions } from '../src/lib/revisions.js';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -77,6 +79,8 @@ export default async function handler(req, res) {
     // Récupérer les sessions précédentes si learner_code connu
     let previousNotions = [];
     let lastSessionDate = null;
+    let messagesPourRevisions = [];
+    let visitCount = null;
 
     if (code) {
       // Dernière valeur notion_acquired par concept pour ce code × espace
@@ -87,6 +91,21 @@ export default async function handler(req, res) {
         .eq('learner_code', code)
         .not('notion_concept', 'is', null)
         .order('created_at', { ascending: false });
+
+      // Messages acquis seuls : la date de maîtrise survit à la limite de 1000 lignes
+      const { data: messagesAcquis } = await supabase
+        .from('corpus_messages')
+        .select('notion_concept, created_at')
+        .eq('space_id', space_id)
+        .eq('learner_code', code)
+        .eq('notion_acquired', true);
+
+      messagesPourRevisions = [
+        ...(prevMsgs || []),
+        ...(messagesAcquis || []).map(m => ({ ...m, notion_acquired: true })),
+      ];
+
+      visitCount = await enregistrerVisite(supabase, { space_id, code, jour: jourBruxelles() });
 
       if (prevMsgs && prevMsgs.length > 0) {
         // Date de la dernière session
@@ -114,6 +133,8 @@ export default async function handler(req, res) {
       has_curriculum: true,
       previous_notions: previousNotions,
       last_session_date: lastSessionDate,
+      revisions: calculerRevisions(nodes, messagesPourRevisions),
+      visit_count: visitCount,
     });
   }
 
