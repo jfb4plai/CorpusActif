@@ -1,0 +1,147 @@
+/* Thème « Lettre IA PLAI v2 » : enquête de presse des années 50.
+   Papier crème grainé, cartes crème à ombre dure, bordures noires, étiquettes jaunes,
+   accents turquoise et flamme. Texte courant en Atkinson Hyperlegible, accroches en machine à écrire.
+   Chargé APRÈS index.css : il redéfinit les variables et surcharge les couleurs Tailwind codées en dur.
+   Retour arrière : retirer l'import dans main.jsx. */
+
+:root {
+  --paper: #F9F0D9;
+  --card: #FFF8EA;
+  --ink: #1A1713;
+  --sun: #F7C01E;
+  --ray: #F6D97A;
+  --flame: #F2491B;
+  --teal-deep: #0B6573;
+  --shadow: rgba(26, 23, 19, .3);
+  --f-slab: 'Alfa Slab One', 'Rockwell', 'Georgia', serif;
+  --f-type: 'Special Elite', 'Courier New', ui-monospace, monospace;
+  --f-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  /* Variables déjà utilisées par l'app */
+  --bg: var(--paper);
+  --surface: var(--card);
+  --surface2: #F3E7C6;
+  --border: var(--ink);
+  --border2: var(--ink);
+  --text: var(--ink);
+  --text2: #3f392f;
+  --text3: #645c4d;
+  --teal: var(--teal-deep);
+  --orange: var(--flame);
+}
+
+body {
+  background: var(--paper) var(--noise);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+input, textarea, select, button { font-family: var(--f-body); }
+
+h1, h2, h3 {
+  font-family: var(--f-type);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+h1 { font-family: var(--f-slab); line-height: 1.1; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* Cartes : tout bloc posé sur --surface devient carte à ombre dure */
+[style*="var(--surface)"] {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 7px 8px 0 var(--shadow) !important;
+}
+/* Bords arrondis Tailwind -> angles vifs, sauf pastilles */
+.rounded, .rounded-sm, .rounded-lg, .rounded-xl, .rounded-2xl { border-radius: 0; }
+
+/* Champs */
+input:not([type="checkbox"]):not([type="radio"]), textarea, select {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  background-color: var(--card) !important;
+  color: var(--ink);
+  font-size: 1rem;
+}
+input::placeholder, textarea::placeholder { color: var(--text3); opacity: 1; }
+input:focus, textarea:focus, select:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* Boutons pleins : turquoise, bord noir, ombre dure */
+button[type="submit"],
+button.bg-\[\#0a9370\],
+a.bg-\[\#0a9370\],
+button[style*="background-color:var(--teal)"],
+button[style*="background-color: var(--teal)"] {
+  background-color: var(--teal-deep) !important;
+  color: #fff !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--shadow);
+  font-weight: 700;
+}
+button[type="submit"]:hover:not(:disabled),
+button.bg-\[\#0a9370\]:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+button:disabled { cursor: not-allowed; }
+
+/* Couleur d'accent codée en dur (#0a9370) : texte, fond, bordure */
+.text-\[\#0a9370\] { color: var(--teal-deep); }
+.bg-\[\#0a9370\] { background-color: var(--teal-deep); }
+.border-\[\#0a9370\] { border-color: var(--ink); }
+.bg-\[\#0a9370\]\/10 { background-color: var(--sun); color: var(--ink); border: 2px solid var(--ink); }
+.hover\:bg-teal-700:hover { background-color: var(--ink); }
+.bg-teal-50, .hover\:bg-teal-50:hover { background-color: var(--ray); }
+[style*="#0a9370"] { border-color: var(--ink); }
+[style*="color:#0a9370"], [style*="color: #0a9370"] { color: var(--teal-deep) !important; }
+
+/* Accent orange (#f97316) -> flamme */
+[style*="#f97316"] { color: var(--flame); }
+.bg-orange-50 { background-color: var(--card); }
+
+/* Fonds et textes neutres Tailwind */
+.bg-white { background-color: var(--card); }
+.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100 { background-color: var(--surface2); }
+.border-gray-200, .border-gray-300, .border-slate-200 { border-color: var(--ink); }
+.text-gray-400, .text-gray-500, .text-gray-600, .text-slate-500, .text-slate-600 { color: var(--text2); }
+.text-gray-700, .text-gray-800, .text-gray-900 { color: var(--ink); }
+.text-red-500, .text-red-600 { color: #b3260e; font-weight: 600; }
+.shadow, .shadow-sm, .shadow-lg { box-shadow: 4px 5px 0 var(--shadow); }
+
+/* Étiquettes jaunes : libellés en capitales */
+.label-upper {
+  display: inline-block;
+  font-family: var(--f-type);
+  font-size: .75rem;
+  font-weight: 400;
+  letter-spacing: .06em;
+  color: var(--ink);
+  padding: 2px 10px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+a { text-underline-offset: 3px; }
+
+/* Barre du haut : filet noir comme la barre logo de la lettre */
+nav { border-bottom: 3px solid var(--ink); box-shadow: none !important; }
+
+/* Cartes blanches à bordure en ligne (listes d'espaces, documents, panneaux) */
+[class~="bg-white"][style*="border"] {
+  border: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 6px 0 var(--shadow) !important;
+}
+[class~="bg-white"][style*="border"][style*="border-left"] { border-left-width: 8px !important; border-left-color: var(--teal-deep) !important; }
+[class~="bg-white"][style*="border"]:hover { transform: translate(-1px, -1px); box-shadow: 7px 8px 0 var(--shadow) !important; }
+
+/* Pastilles orange -> étiquette jaune */
+.bg-orange-100 { background-color: var(--sun); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; }
+.text-orange-700 { color: var(--ink); }
