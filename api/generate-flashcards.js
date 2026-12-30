@@ -147,8 +147,9 @@ export default async function handler(req, res) {
   let cards = [];
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 2048,
+      model: 'claude-haiku-5-5',
+      thinking: { type: 'disabled' },
+      max_tokens: 2800,
       messages: [{
         role: 'user',
         content: `Tu es un expert en mémorisation espacée. Génère des cartes mémoire pour l'espace pédagogique "${space.name}".

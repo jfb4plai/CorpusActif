@@ -88,8 +88,9 @@ async function genererDebrief(req, res) {
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 200,
+      model: 'claude-haiku-5-5',
+      thinking: { type: 'disabled' },
+      max_tokens: 280,
       messages: [{
         role: 'user',
         content: `${prompt}
@@ -140,8 +141,9 @@ Réponds en JSON strict : {"questions":[{"notion_concept":"...","enonce":"...","
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 4000,
+      model: 'claude-haiku-5-5',
+      thinking: { type: 'disabled' },
+      max_tokens: 5400,
       output_config: { format: { type: 'json_schema', schema: QUIZ_SCHEMA } },
       messages: [{ role: 'user', content: prompt }],
     });
